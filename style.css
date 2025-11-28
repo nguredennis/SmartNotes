@@ -1,0 +1,81 @@
+/* Dark Mode Variables */
+:root {
+  /* Light mode colors */
+  --bg-primary: #f8fafc;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #f1f5f9;
+  --text-primary: #1f2937;
+  --text-secondary: #6b7280;
+  --text-tertiary: #9ca3af;
+  --border-color: #e5e7eb;
+  --shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  --sidebar-bg: #ffffff;
+  --header-bg: #ffffff;
+  --card-bg: #ffffff;
+  --input-bg: #fafafa;
+  --success-color: #10b981;
+  --warning-color: #f59e0b;
+  --danger-color: #ef4444;
+  --primary-color: #4f46e5;
+}
+
+/* Dark mode colors */
+[data-theme="dark"] {
+  --bg-primary: #0f172a;
+  --bg-secondary: #1e293b;
+  --bg-tertiary: #334155;
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-tertiary: #94a3b8;
+  --border-color: #334155;
+  --shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  --sidebar-bg: #1e293b;
+  --header-bg: #1e293b;
+  --card-bg: #1e293b;
+  --input-bg: #334155;
+  --success-color: #10b981;
+  --warning-color: #f59e0b;
+  --danger-color: #ef4444;
+  --primary-color: #6366f1;
+}
+
+/* Apply variables to elements */
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.sidebar {
+  background: var(--sidebar-bg);
+  color: var(--text-primary);
+}
+
+.header {
+  background: var(--header-bg);
+  border-bottom-color: var(--border-color);
+}
+
+.stat-card,
+.admin-section,
+.note-card,
+.recent-notes {
+  background: var(--card-bg);
+  box-shadow: var(--shadow);
+  border-color: var(--border-color);
+}
+
+.form-input {
+  background: var(--input-bg);
+  border-color: var(--border-color);
+  color: var(--text-primary);
+}
+
+.btn-outline {
+  border-color: var(--border-color);
+  color: var(--text-primary);
+}
+
+.btn-outline:hover {
+  background: var(--bg-tertiary);
+}

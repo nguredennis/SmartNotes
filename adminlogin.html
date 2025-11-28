@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - SmartNotes</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .admin-login-container {
+            width: 100%;
+            max-width: 440px;
+        }
+
+        .admin-login-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .admin-login-header {
+            background: linear-gradient(135deg, #1f2937 0%, #374151 100%);
+            color: white;
+            padding: 2.5rem 2rem;
+            text-align: center;
+        }
+
+        .admin-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #10b981;
+        }
+
+        .admin-login-header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .admin-login-header p {
+            color: #d1d5db;
+            font-size: 0.95rem;
+        }
+
+        .login-form {
+            padding: 2.5rem 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #374151;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #10b981;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+
+        .form-input.error {
+            border-color: #ef4444;
+            background: #fef2f2;
+        }
+
+        .error-message {
+            color: #ef4444;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .login-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .login-btn.loading {
+            position: relative;
+            color: transparent;
+        }
+
+        .login-btn.loading::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .login-footer {
+            text-align: center;
+            padding: 1.5rem 2rem;
+            border-top: 1px solid #e5e7eb;
+            background: #f8fafc;
+        }
+
+        .back-link {
+            color: #6b7280;
+            text-decoration: none;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: color 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: #374151;
+        }
+
+        .default-credentials {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.85rem;
+            color: #166534;
+        }
+
+        .default-credentials h4 {
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .credential-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.25rem;
+        }
+
+        .credential-value {
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            background: #dcfce7;
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+        }
+
+        /* Success animation */
+        .success-check {
+            color: #10b981;
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            animation: bounce 0.6s ease;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 60%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            80% { transform: translateY(-5px); }
+        }
+
+        @media (max-width: 480px) {
+            .admin-login-card {
+                margin: 0 10px;
+            }
+
+            .admin-login-header {
+                padding: 2rem 1.5rem;
+            }
+
+            .login-form {
+                padding: 2rem 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-login-container">
+        <div class="admin-login-card">
+            <!-- Header -->
+            <div class="admin-login-header">
+                <div class="admin-icon">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <h1>Admin Portal</h1>
+                <p>SmartNotes Management System</p>
+            </div>
+
+            <!-- Default Credentials -->
+            <div class="default-credentials">
+                <h4>Default Admin Credentials:</h4>
+                <div class="credential-item">
+                    <span>Email:</span>
+                    <span class="credential-value">admin@smartnotes.com</span>
+                </div>
+                <div class="credential-item">
+                    <span>Password:</span>
+                    <span class="credential-value">admin123</span>
+                </div>
+            </div>
+
+            <!-- Login Form -->
+            <div class="login-form">
+                <form id="adminLoginForm">
+                    <div class="form-group">
+                        <label for="email" class="form-label">
+                            <i class="fas fa-envelope"></i> Email Address
+                        </label>
+                        <input 
+                            type="email" 
+                            id="email" 
+                            class="form-input" 
+                            placeholder="admin@smartnotes.com"
+                            required
+                        >
+                        <div class="error-message" id="emailError">
+                            Please enter a valid email address
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password" class="form-label">
+                            <i class="fas fa-lock"></i> Password
+                        </label>
+                        <input 
+                            type="password" 
+                            id="password" 
+                            class="form-input" 
+                            placeholder="Enter your password"
+                            required
+                        >
+                        <div class="error-message" id="passwordError">
+                            Please enter your password
+                        </div>
+                    </div>
+
+                    <button type="submit" class="login-btn" id="loginBtn">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Login to Admin Dashboard
+                    </button>
+                </form>
+            </div>
+
+            <!-- Footer -->
+            <div class="login-footer">
+                <a href="dashboard.html" class="back-link">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Main Application
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="database.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const loginForm = document.getElementById('adminLoginForm');
+            const emailInput = document.getElementById('email');
+            const passwordInput = document.getElementById('password');
+            const loginBtn = document.getElementById('loginBtn');
+            const emailError = document.getElementById('emailError');
+            const passwordError = document.getElementById('passwordError');
+
+            // Auto-fill default credentials for testing
+            emailInput.value = 'admin@smartnotes.com';
+            passwordInput.value = 'admin123';
+
+            // Check if admin is already logged in
+            if (getAdminSession()) {
+                window.location.href = 'admindashboard.html';
+                return;
+            }
+
+            // Form submission
+            loginForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                // Reset errors
+                emailError.style.display = 'none';
+                passwordError.style.display = 'none';
+                emailInput.classList.remove('error');
+                passwordInput.classList.remove('error');
+
+                // Get values
+                const email = emailInput.value.trim();
+                const password = passwordInput.value.trim();
+
+                // Validation
+                let isValid = true;
+
+                if (!email) {
+                    emailError.textContent = 'Email is required';
+                    emailError.style.display = 'block';
+                    emailInput.classList.add('error');
+                    isValid = false;
+                } else if (!isValidEmail(email)) {
+                    emailError.textContent = 'Please enter a valid email address';
+                    emailError.style.display = 'block';
+                    emailInput.classList.add('error');
+                    isValid = false;
+                }
+
+                if (!password) {
+                    passwordError.textContent = 'Password is required';
+                    passwordError.style.display = 'block';
+                    passwordInput.classList.add('error');
+                    isValid = false;
+                }
+
+                if (!isValid) return;
+
+                // Show loading state
+                loginBtn.disabled = true;
+                loginBtn.classList.add('loading');
+                loginBtn.innerHTML = 'Authenticating...';
+
+                try {
+                    console.log('Attempting admin login for:', email);
+                    
+                    // Verify admin credentials
+                    const result = await verifyAdmin(email, password);
+                    console.log('Login result:', result);
+
+                    if (result.success) {
+                        // Set admin session
+                        setAdminSession(true);
+                        
+                        // Show success state
+                        loginBtn.classList.remove('loading');
+                        loginBtn.innerHTML = '<i class="fas fa-check"></i> Login Successful!';
+                        loginBtn.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+                        
+                        // Wait a moment to show success, then redirect
+                        setTimeout(() => {
+                            console.log('Redirecting to admin dashboard...');
+                            window.location.href = 'admindashboard.html';
+                        }, 1000);
+                        
+                    } else {
+                        throw new Error(result.error || 'Invalid credentials');
+                    }
+                    
+                } catch (error) {
+                    console.error('Login error:', error);
+                    
+                    // Reset button
+                    loginBtn.disabled = false;
+                    loginBtn.classList.remove('loading');
+                    loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Login to Admin Dashboard';
+                    
+                    // Show error
+                    emailError.textContent = 'Invalid email or password';
+                    emailError.style.display = 'block';
+                    emailInput.classList.add('error');
+                    passwordInput.classList.add('error');
+                    
+                    // Shake animation for error
+                    loginForm.style.animation = 'shake 0.5s ease-in-out';
+                    setTimeout(() => {
+                        loginForm.style.animation = '';
+                    }, 500);
+                }
+            });
+
+            // Real-time validation
+            emailInput.addEventListener('input', function() {
+                if (this.value.trim()) {
+                    this.classList.remove('error');
+                    emailError.style.display = 'none';
+                }
+            });
+
+            passwordInput.addEventListener('input', function() {
+                if (this.value.trim()) {
+                    this.classList.remove('error');
+                    passwordError.style.display = 'none';
+                }
+            });
+
+            // Enter key support
+            passwordInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    loginForm.dispatchEvent(new Event('submit'));
+                }
+            });
+        });
+
+        // Email validation helper
+        function isValidEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+        // Add shake animation for errors
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                25% { transform: translateX(-5px); }
+                75% { transform: translateX(5px); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

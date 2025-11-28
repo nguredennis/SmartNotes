@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - SmartNotes</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Dark Mode Variables */
+        :root {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f1f5f9;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --text-tertiary: #9ca3af;
+            --border-color: #e5e7eb;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            --sidebar-bg: #ffffff;
+            --header-bg: #ffffff;
+            --card-bg: #ffffff;
+            --input-bg: #fafafa;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --primary-color: #4f46e5;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-tertiary: #94a3b8;
+            --border-color: #334155;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            --sidebar-bg: #1e293b;
+            --header-bg: #1e293b;
+            --card-bg: #1e293b;
+            --input-bg: #334155;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --primary-color: #6366f1;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 280px;
+            background: var(--sidebar-bg);
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+            position: fixed;
+            height: 100vh;
+            z-index: 1000;
+        }
+
+        .sidebar.open {
+            transform: translateX(0);
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary-color);
+            font-weight: 700;
+            font-size: 1.25rem;
+        }
+
+        .logo i {
+            font-size: 1.5rem;
+        }
+
+        .menu-toggle {
+            background: none;
+            border: none;
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .sidebar-nav ul {
+            list-style: none;
+            padding: 20px 0;
+        }
+
+        .sidebar-nav li {
+            margin-bottom: 5px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .nav-link.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .nav-link i {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            transition: margin-left 0.3s ease;
+        }
+
+        .main-content.sidebar-open {
+            margin-left: 280px;
+        }
+
+        /* Header */
+        .header {
+            background: var(--header-bg);
+            padding: 1rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .header h1 {
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .admin-badge {
+            background: var(--success-color);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: none;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #7c3aed 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+
+        /* Settings Content */
+        .settings-container {
+            padding: 2rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .settings-section {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .section-icon {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            width: 40px;
+            height: 40px;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .section-header h2 {
+            color: var(--text-primary);
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .settings-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .setting-info {
+            flex: 1;
+        }
+
+        .setting-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .setting-description {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--text-tertiary);
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: var(--success-color);
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+        }
+
+        /* Danger Zone */
+        .danger-zone {
+            border-left: 4px solid var(--danger-color);
+        }
+
+        .danger-zone .section-icon {
+            color: var(--danger-color);
+            background: #fef2f2;
+        }
+
+        .danger-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .danger-action {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+        }
+
+        .danger-info h4 {
+            color: var(--danger-color);
+            margin-bottom: 0.25rem;
+        }
+
+        .danger-info p {
+            font-size: 0.85rem;
+            color: #92400e;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 1rem;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+            }
+
+            .main-content.sidebar-open {
+                margin-left: 0;
+            }
+
+            .settings-container {
+                padding: 1rem;
+            }
+
+            .settings-section {
+                padding: 1.5rem;
+            }
+
+            .setting-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .header {
+                padding: 1rem;
+            }
+
+            .header-actions {
+                flex-wrap: wrap;
+                justify-content: flex-end;
+            }
+
+            .danger-action {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-sticky-note"></i>
+                    <span>SmartNotes</span>
+                </div>
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="dashboard.html" class="nav-link"><i class="fas fa-home"></i> Dashboard</a></li>
+                    <li><a href="notes.html" class="nav-link"><i class="fas fa-sticky-note"></i> My Notes</a></li>
+                    <li><a href="saved-notes.html" class="nav-link"><i class="fas fa-save"></i> Saved Notes</a></li>
+                    <li><a href="settings.html" class="nav-link active"><i class="fas fa-cog"></i> Settings</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="menu-toggle" id="mobileMenuToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1>Settings</h1>
+                </div>
+                <div class="header-actions">
+
+                    <!-- Add this to header-actions in each page -->
+                    <button class="btn btn-outline" onclick="logoutUser()" title="Logout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                     </button>
+                    <!-- Dark Mode Toggle -->
+                    <button class="btn btn-outline" id="darkModeToggle" title="Toggle Dark Mode">
+                        <i class="fas fa-moon" id="darkModeIcon"></i>
+                    </button>
+                    <a href="dashboard.html" class="btn btn-primary">
+                        <i class="fas fa-home"></i> Dashboard
+                    </a>
+                </div>
+            </header>
+
+            <!-- Settings Content -->
+            <div class="settings-container">
+                <!-- Appearance Settings -->
+                <div class="settings-section">
+                    <div class="section-header">
+                        <div class="section-icon">
+                            <i class="fas fa-palette"></i>
+                        </div>
+                        <h2>Appearance</h2>
+                    </div>
+                    <div class="settings-grid">
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">Dark Mode</div>
+                                <div class="setting-description">Switch between light and dark theme</div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="darkModeSetting">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">Font Size</div>
+                                <div class="setting-description">Adjust the text size throughout the app</div>
+                            </div>
+                            <select class="btn btn-outline" id="fontSizeSetting">
+                                <option value="small">Small</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="large">Large</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Application Settings -->
+                <div class="settings-section">
+                    <div class="section-header">
+                        <div class="section-icon">
+                            <i class="fas fa-sliders-h"></i>
+                        </div>
+                        <h2>Application</h2>
+                    </div>
+                    <div class="settings-grid">
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">Auto-save</div>
+                                <div class="setting-description">Automatically save notes while editing</div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="autoSaveSetting" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">Spell Check</div>
+                                <div class="setting-description">Enable spell checking in note editor</div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="spellCheckSetting" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">Notifications</div>
+                                <div class="setting-description">Show notifications for important updates</div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="notificationsSetting" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Data & Storage -->
+                <div class="settings-section">
+                    <div class="section-header">
+                        <div class="section-icon">
+                            <i class="fas fa-database"></i>
+                        </div>
+                        <h2>Data & Storage</h2>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-number" id="totalNotesStat">0</div>
+                            <div class="stat-label">Total Notes</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="favoriteNotesStat">0</div>
+                            <div class="stat-label">Favorites</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="categoriesStat">0</div>
+                            <div class="stat-label">Categories</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="storageStat">0 KB</div>
+                            <div class="stat-label">Storage Used</div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 1.5rem;">
+                        <button class="btn btn-outline" onclick="exportData()">
+                            <i class="fas fa-download"></i> Export All Data
+                        </button>
+                        <button class="btn btn-outline" onclick="clearCache()" style="margin-left: 1rem;">
+                            <i class="fas fa-broom"></i> Clear Cache
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Danger Zone -->
+                <div class="settings-section danger-zone">
+                    <div class="section-header">
+                        <div class="section-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <h2>Danger Zone</h2>
+                    </div>
+                    <div class="danger-actions">
+                        <div class="danger-action">
+                            <div class="danger-info">
+                                <h4>Delete All Notes</h4>
+                                <p>Permanently remove all your notes. This action cannot be undone.</p>
+                            </div>
+                            <button class="btn btn-danger" onclick="deleteAllNotes()">
+                                <i class="fas fa-trash"></i> Delete All
+                            </button>
+                        </div>
+                        <div class="danger-action">
+                            <div class="danger-info">
+                                <h4>Reset Application</h4>
+                                <p>Clear all data and reset the application to its default state.</p>
+                            </div>
+                            <button class="btn btn-danger" onclick="resetApplication()">
+                                <i class="fas fa-redo"></i> Reset App
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- About -->
+                <div class="settings-section">
+                    <div class="section-header">
+                        <div class="section-icon">
+                            <i class="fas fa-info-circle"></i>
+                        </div>
+                        <h2>About SmartNotes</h2>
+                    </div>
+                    <div style="line-height: 1.6;">
+                        <p style="margin-bottom: 1rem;">
+                            <strong>Version:</strong> 2.0.0<br>
+                            <strong>Built with:</strong> HTML, CSS, JavaScript, IndexedDB<br>
+                        </p>
+                        <p style="color: var(--text-secondary);">
+                            SmartNotes is a modern, offline-first note-taking application that helps you organize your thoughts and ideas efficiently.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="database.js"></script>
+    <script>
+        // Check if user is logged in
+const currentUser = getCurrentUser();
+if (!currentUser) {
+    window.location.href = 'login.html';
+    // Stop execution of remaining code
+    throw new Error('User not authenticated');
+}
+        // Dark Mode functionality
+        class DarkMode {
+            constructor() {
+                this.theme = localStorage.getItem('theme') || 'light';
+                this.init();
+            }
+
+            init() {
+                this.applyTheme();
+                this.setupEventListeners();
+                this.updateSettingsUI();
+            }
+
+            applyTheme() {
+                document.documentElement.setAttribute('data-theme', this.theme);
+                this.updateIcon();
+            }
+
+            updateIcon() {
+                const icon = document.getElementById('darkModeIcon');
+                if (icon) {
+                    if (this.theme === 'dark') {
+                        icon.className = 'fas fa-sun';
+                        icon.parentElement.title = 'Switch to Light Mode';
+                    } else {
+                        icon.className = 'fas fa-moon';
+                        icon.parentElement.title = 'Switch to Dark Mode';
+                    }
+                }
+            }
+
+            updateSettingsUI() {
+                const darkModeSetting = document.getElementById('darkModeSetting');
+                if (darkModeSetting) {
+                    darkModeSetting.checked = this.theme === 'dark';
+                }
+            }
+
+            toggle() {
+                this.theme = this.theme === 'light' ? 'dark' : 'light';
+                localStorage.setItem('theme', this.theme);
+                this.applyTheme();
+                this.updateSettingsUI();
+            }
+
+            setupEventListeners() {
+                const toggleBtn = document.getElementById('darkModeToggle');
+                if (toggleBtn) {
+                    toggleBtn.addEventListener('click', () => this.toggle());
+                }
+
+                const darkModeSetting = document.getElementById('darkModeSetting');
+                if (darkModeSetting) {
+                    darkModeSetting.addEventListener('change', (e) => {
+                        this.theme = e.target.checked ? 'dark' : 'light';
+                        localStorage.setItem('theme', this.theme);
+                        this.applyTheme();
+                    });
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize dark mode
+            const darkMode = new DarkMode();
+            
+            // Initialize sidebar
+            const menuToggle = document.getElementById('menuToggle');
+            const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+
+            function toggleSidebar() {
+                sidebar.classList.toggle('open');
+                mainContent.classList.toggle('sidebar-open');
+            }
+
+            menuToggle.addEventListener('click', toggleSidebar);
+            mobileMenuToggle.addEventListener('click', toggleSidebar);
+
+            // Load settings and stats
+            loadSettings();
+            loadStats();
+            checkAdminStatus();
+        });
+
+        function loadSettings() {
+            // Load saved settings from localStorage
+            const autoSave = localStorage.getItem('autoSave') !== 'false';
+            const spellCheck = localStorage.getItem('spellCheck') !== 'false';
+            const notifications = localStorage.getItem('notifications') !== 'false';
+            const fontSize = localStorage.getItem('fontSize') || 'medium';
+
+            document.getElementById('autoSaveSetting').checked = autoSave;
+            document.getElementById('spellCheckSetting').checked = spellCheck;
+            document.getElementById('notificationsSetting').checked = notifications;
+            document.getElementById('fontSizeSetting').value = fontSize;
+
+            // Apply font size
+            document.documentElement.style.fontSize = fontSize === 'small' ? '14px' : 
+                                                     fontSize === 'large' ? '18px' : '16px';
+
+            // Add event listeners for settings changes
+            document.getElementById('autoSaveSetting').addEventListener('change', function(e) {
+                localStorage.setItem('autoSave', e.target.checked);
+            });
+
+            document.getElementById('spellCheckSetting').addEventListener('change', function(e) {
+                localStorage.setItem('spellCheck', e.target.checked);
+            });
+
+            document.getElementById('notificationsSetting').addEventListener('change', function(e) {
+                localStorage.setItem('notifications', e.target.checked);
+            });
+
+            document.getElementById('fontSizeSetting').addEventListener('change', function(e) {
+                localStorage.setItem('fontSize', e.target.value);
+                document.documentElement.style.fontSize = e.target.value === 'small' ? '14px' : 
+                                                         e.target.value === 'large' ? '18px' : '16px';
+            });
+        }
+
+        async function loadStats() {
+            try {
+                const notes = await getAllNotes();
+                const categories = await getCategories();
+                
+                const activeNotes = notes.filter(note => !note.archived);
+                const favoriteNotes = activeNotes.filter(note => note.is_favorite);
+                
+                // Calculate approximate storage size (rough estimate)
+                const storageSize = JSON.stringify(notes).length + JSON.stringify(categories).length;
+                
+                document.getElementById('totalNotesStat').textContent = activeNotes.length;
+                document.getElementById('favoriteNotesStat').textContent = favoriteNotes.length;
+                document.getElementById('categoriesStat').textContent = categories.length;
+                document.getElementById('storageStat').textContent = Math.round(storageSize / 1024) + ' KB';
+                
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        function exportData() {
+            alert('📊 Export feature coming soon! Your data will be downloadable as JSON file.');
+        }
+
+        function clearCache() {
+            if (confirm('Clear temporary cache? This will not delete your notes.')) {
+                // Clear non-essential localStorage items
+                const keysToKeep = ['theme', 'autoSave', 'spellCheck', 'notifications', 'fontSize'];
+                const keys = Object.keys(localStorage);
+                
+                keys.forEach(key => {
+                    if (!keysToKeep.includes(key)) {
+                        localStorage.removeItem(key);
+                    }
+                });
+                
+                alert('✅ Cache cleared successfully!');
+            }
+        }
+
+        async function deleteAllNotes() {
+            if (!confirm('🚨 DANGER: This will permanently delete ALL your notes! This action cannot be undone. Are you absolutely sure?')) {
+                return;
+            }
+
+            if (!confirm('⚠️  Please confirm again: This will delete EVERY note in your account. Continue?')) {
+                return;
+            }
+
+            try {
+                const notes = await getAllNotes();
+                let deletedCount = 0;
+
+                for (const note of notes) {
+                    if (getAdminSession()) {
+                        await deleteNoteAdmin(note.id);
+                    } else {
+                        await deleteNoteById(note.id);
+                    }
+                    deletedCount++;
+                }
+
+                alert(`✅ Successfully deleted ${deletedCount} notes!`);
+                loadStats();
+                
+            } catch (error) {
+                console.error('Error deleting all notes:', error);
+                alert('❌ Error deleting notes: ' + error.message);
+            }
+        }
+
+        function resetApplication() {
+            if (!confirm('🚨 This will reset the entire application and delete ALL data including notes, categories, and settings! Continue?')) {
+                return;
+            }
+
+            if (confirm('⚠️  This is your last chance to cancel. All data will be lost permanently. Proceed with reset?')) {
+                // Clear all data
+                localStorage.clear();
+                indexedDB.deleteDatabase('SmartNotesDB');
+                
+                alert('🔄 Application reset! The page will now reload.');
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 2000);
+            }
+        }
+
+        function checkAdminStatus() {
+            const isAdmin = getAdminSession();
+            const adminBadge = document.getElementById('adminBadge');
+            
+            if (isAdmin && adminBadge) {
+                adminBadge.style.display = 'inline-block';
+            } else {
+                if (adminBadge) {
+                    adminBadge.style.display = 'none';
+                }
+            }
+        }
+    </script>
+</body>
+</html>

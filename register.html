@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - SmartNotes</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .register-container {
+            width: 100%;
+            max-width: 480px;
+        }
+
+        .register-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .register-header {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 2.5rem 2rem;
+            text-align: center;
+        }
+
+        .register-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .register-header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .register-header p {
+            color: #d1fae5;
+            font-size: 0.95rem;
+        }
+
+        .register-form {
+            padding: 2.5rem 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #374151;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #10b981;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+
+        .form-input.error {
+            border-color: #ef4444;
+            background: #fef2f2;
+        }
+
+        .error-message {
+            color: #ef4444;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        .success-message {
+            color: #10b981;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        .register-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .register-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .register-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .register-btn.loading {
+            position: relative;
+            color: transparent;
+        }
+
+        .register-btn.loading::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .register-footer {
+            text-align: center;
+            padding: 1.5rem 2rem;
+            border-top: 1px solid #e5e7eb;
+            background: #f8fafc;
+        }
+
+        .login-link {
+            color: #10b981;
+            text-decoration: none;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: color 0.3s ease;
+        }
+
+        .login-link:hover {
+            color: #059669;
+        }
+
+        .password-strength {
+            margin-top: 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        .strength-weak {
+            color: #ef4444;
+        }
+
+        .strength-medium {
+            color: #f59e0b;
+        }
+
+        .strength-strong {
+            color: #10b981;
+        }
+
+        @media (max-width: 480px) {
+            .register-card {
+                margin: 0 10px;
+            }
+
+            .register-header {
+                padding: 2rem 1.5rem;
+            }
+
+            .register-form {
+                padding: 2rem 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <div class="register-card">
+            <!-- Header -->
+            <div class="register-header">
+                <div class="register-icon">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <h1>Create Account</h1>
+                <p>Join SmartNotes and start organizing your thoughts</p>
+            </div>
+
+            <!-- Register Form -->
+            <div class="register-form">
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label for="name" class="form-label">
+                            <i class="fas fa-user"></i> Full Name
+                        </label>
+                        <input 
+                            type="text" 
+                            id="name" 
+                            class="form-input" 
+                            placeholder="Enter your full name"
+                            required
+                        >
+                        <div class="error-message" id="nameError">
+                            Please enter your name
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email" class="form-label">
+                            <i class="fas fa-envelope"></i> Email Address
+                        </label>
+                        <input 
+                            type="email" 
+                            id="email" 
+                            class="form-input" 
+                            placeholder="Enter your email address"
+                            required
+                        >
+                        <div class="error-message" id="emailError">
+                            Please enter a valid email address
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password" class="form-label">
+                            <i class="fas fa-lock"></i> Password
+                        </label>
+                        <input 
+                            type="password" 
+                            id="password" 
+                            class="form-input" 
+                            placeholder="Create a password"
+                            required
+                        >
+                        <div class="error-message" id="passwordError">
+                            Password must be at least 6 characters
+                        </div>
+                        <div class="password-strength" id="passwordStrength"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmPassword" class="form-label">
+                            <i class="fas fa-lock"></i> Confirm Password
+                        </label>
+                        <input 
+                            type="password" 
+                            id="confirmPassword" 
+                            class="form-input" 
+                            placeholder="Confirm your password"
+                            required
+                        >
+                        <div class="error-message" id="confirmPasswordError">
+                            Passwords do not match
+                        </div>
+                    </div>
+
+                    <button type="submit" class="register-btn" id="registerBtn">
+                        <i class="fas fa-user-plus"></i>
+                        Create Account
+                    </button>
+                </form>
+            </div>
+
+            <!-- Footer -->
+            <div class="register-footer">
+                <a href="login.html" class="login-link">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Already have an account? Sign In
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="database.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const registerForm = document.getElementById('registerForm');
+            const nameInput = document.getElementById('name');
+            const emailInput = document.getElementById('email');
+            const passwordInput = document.getElementById('password');
+            const confirmPasswordInput = document.getElementById('confirmPassword');
+            const registerBtn = document.getElementById('registerBtn');
+            const nameError = document.getElementById('nameError');
+            const emailError = document.getElementById('emailError');
+            const passwordError = document.getElementById('passwordError');
+            const confirmPasswordError = document.getElementById('confirmPasswordError');
+            const passwordStrength = document.getElementById('passwordStrength');
+
+         
+
+            
+            registerForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+            
+                resetErrors();
+
+            
+                const name = nameInput.value.trim();
+                const email = emailInput.value.trim();
+                const password = passwordInput.value.trim();
+                const confirmPassword = confirmPasswordInput.value.trim();
+
+                // Validation
+                let isValid = true;
+
+                if (!name) {
+                    showError(nameError, 'Please enter your name');
+                    nameInput.classList.add('error');
+                    isValid = false;
+                }
+
+                if (!email) {
+                    showError(emailError, 'Email is required');
+                    emailInput.classList.add('error');
+                    isValid = false;
+                } else if (!isValidEmail(email)) {
+                    showError(emailError, 'Please enter a valid email address');
+                    emailInput.classList.add('error');
+                    isValid = false;
+                }
+
+                if (!password) {
+                    showError(passwordError, 'Password is required');
+                    passwordInput.classList.add('error');
+                    isValid = false;
+                } else if (password.length < 6) {
+                    showError(passwordError, 'Password must be at least 6 characters');
+                    passwordInput.classList.add('error');
+                    isValid = false;
+                }
+
+                if (!confirmPassword) {
+                    showError(confirmPasswordError, 'Please confirm your password');
+                    confirmPasswordInput.classList.add('error');
+                    isValid = false;
+                } else if (password !== confirmPassword) {
+                    showError(confirmPasswordError, 'Passwords do not match');
+                    confirmPasswordInput.classList.add('error');
+                    isValid = false;
+                }
+
+                if (!isValid) return;
+
+                // Show loading state
+                registerBtn.disabled = true;
+                registerBtn.classList.add('loading');
+                registerBtn.innerHTML = 'Creating account...';
+
+                try {
+                    console.log('Attempting registration for:', email);
+                    
+                    // Register new user
+                    const result = await registerUser({
+                        name: name,
+                        email: email,
+                        password: password
+                    });
+
+                    console.log('Registration result:', result);
+
+                    if (result.success) {
+                        // Set user session
+                        setUserSession(result.user);
+                        
+                        // Show success state
+                        registerBtn.classList.remove('loading');
+                        registerBtn.innerHTML = '<i class="fas fa-check"></i> Account Created!';
+                        registerBtn.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+                        
+                        // Wait a moment to show success, then redirect
+                        setTimeout(() => {
+                            console.log('Redirecting to dashboard...');
+                            window.location.href = 'dashboard.html';
+                        }, 1500);
+                        
+                    } else {
+                        throw new Error(result.error || 'Registration failed');
+                    }
+                    
+                } catch (error) {
+                    console.error('Registration error:', error);
+                    
+                    // Reset button
+                    registerBtn.disabled = false;
+                    registerBtn.classList.remove('loading');
+                    registerBtn.innerHTML = '<i class="fas fa-user-plus"></i> Create Account';
+                    
+                    // Show error
+                    if (error.message.includes('already exists')) {
+                        showError(emailError, 'User with this email already exists');
+                        emailInput.classList.add('error');
+                    } else {
+                        showError(emailError, 'Registration failed. Please try again.');
+                        emailInput.classList.add('error');
+                    }
+                    
+                    // Shake animation for error
+                    registerForm.style.animation = 'shake 0.5s ease-in-out';
+                    setTimeout(() => {
+                        registerForm.style.animation = '';
+                    }, 500);
+                }
+            });
+
+            // Password strength indicator
+            passwordInput.addEventListener('input', function() {
+                const password = this.value;
+                checkPasswordStrength(password);
+                
+                if (password) {
+                    this.classList.remove('error');
+                    passwordError.style.display = 'none';
+                }
+                
+                // Check confirmation match in real-time
+                if (confirmPasswordInput.value) {
+                    if (password !== confirmPasswordInput.value) {
+                        confirmPasswordInput.classList.add('error');
+                    } else {
+                        confirmPasswordInput.classList.remove('error');
+                        confirmPasswordError.style.display = 'none';
+                    }
+                }
+            });
+
+            confirmPasswordInput.addEventListener('input', function() {
+                if (this.value && passwordInput.value === this.value) {
+                    this.classList.remove('error');
+                    confirmPasswordError.style.display = 'none';
+                }
+            });
+
+            // Real-time validation for other fields
+            nameInput.addEventListener('input', function() {
+                if (this.value.trim()) {
+                    this.classList.remove('error');
+                    nameError.style.display = 'none';
+                }
+            });
+
+            emailInput.addEventListener('input', function() {
+                if (this.value.trim()) {
+                    this.classList.remove('error');
+                    emailError.style.display = 'none';
+                }
+            });
+
+            // Enter key support
+            confirmPasswordInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    registerForm.dispatchEvent(new Event('submit'));
+                }
+            });
+        });
+
+        function resetErrors() {
+            document.querySelectorAll('.error-message').forEach(error => {
+                error.style.display = 'none';
+            });
+            document.querySelectorAll('.form-input').forEach(input => {
+                input.classList.remove('error');
+            });
+        }
+
+        function showError(errorElement, message) {
+            errorElement.textContent = message;
+            errorElement.style.display = 'block';
+        }
+
+        function checkPasswordStrength(password) {
+            const strengthElement = document.getElementById('passwordStrength');
+            let strength = 0;
+            let message = '';
+            let className = '';
+
+            if (password.length >= 6) strength++;
+            if (password.length >= 8) strength++;
+            if (/[A-Z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[^A-Za-z0-9]/.test(password)) strength++;
+
+            switch (strength) {
+                case 0:
+                case 1:
+                    message = 'Weak password';
+                    className = 'strength-weak';
+                    break;
+                case 2:
+                case 3:
+                    message = 'Medium strength';
+                    className = 'strength-medium';
+                    break;
+                case 4:
+                case 5:
+                    message = 'Strong password';
+                    className = 'strength-strong';
+                    break;
+            }
+
+            if (password.length > 0) {
+                strengthElement.textContent = message;
+                strengthElement.className = 'password-strength ' + className;
+            } else {
+                strengthElement.textContent = '';
+                strengthElement.className = 'password-strength';
+            }
+        }
+
+        // Email validation helper
+        function isValidEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+        // Add shake animation for errors
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                25% { transform: translateX(-5px); }
+                75% { transform: translateX(5px); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
